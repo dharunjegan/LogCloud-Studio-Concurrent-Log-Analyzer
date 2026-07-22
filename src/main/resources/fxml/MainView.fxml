@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<!--
+  MainView.fxml — LogCloud Studio
+  REDESIGNED: Premium dark dashboard — cloud-based log analysis platform
+-->
+
+<!-- Root StackPane allows toast notifications to overlay the BorderPane -->
+<StackPane fx:id="rootStack"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.omnilog.controller.DashboardController"
+           prefWidth="1440" prefHeight="900">
+
+<BorderPane styleClass="root-pane">
+
+    <!-- ====================================================
+         TOP: MENU + TOOLBAR
+         ==================================================== -->
+    <top>
+        <VBox>
+            <!-- ====================================================
+                 CUSTOM TITLE BAR (minimize / maximize / close)
+                 ==================================================== -->
+            <HBox styleClass="custom-title-bar" alignment="CENTER_LEFT" spacing="0"
+                  onMousePressed="#onTitleBarPressed"
+                  onMouseDragged="#onTitleBarDragged">
+
+                <!-- App branding -->
+                <Label text="&#x2B22;" styleClass="title-bar-icon"/>
+                <Label text="LogCloud Studio" styleClass="title-bar-title"/>
+                <Label text="v1.0" styleClass="title-bar-subtitle"/>
+
+                <!-- Spacer -->
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- Window controls -->
+                <Button fx:id="btnMinimize"
+                        text="&#x2212;"
+                        onAction="#onMinimize"
+                        styleClass="wc-btn,wc-btn-minimize"
+                        focusTraversable="false">
+                    <tooltip><Tooltip text="Minimize"/></tooltip>
+                </Button>
+                <Button fx:id="btnMaximize"
+                        text="&#x25A1;"
+                        onAction="#onMaximize"
+                        styleClass="wc-btn,wc-btn-maximize"
+                        focusTraversable="false">
+                    <tooltip><Tooltip text="Maximize / Restore"/></tooltip>
+                </Button>
+                <Button fx:id="btnClose"
+                        text="&#xD7;"
+                        onAction="#onClose"
+                        styleClass="wc-btn,wc-btn-close"
+                        focusTraversable="false">
+                    <tooltip><Tooltip text="Close"/></tooltip>
+                </Button>
+            </HBox>
+
+            <!-- Menu Bar -->
+            <MenuBar styleClass="menu-bar">
+                <Menu text="File">
+                    <MenuItem text="📂  Open Log File…"  onAction="#onOpenFile"  accelerator="Ctrl+O"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="📥  Export Results…" onAction="#onExport"    accelerator="Ctrl+E"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Exit"                onAction="#onExit"/>
+                </Menu>
+                <Menu text="Analysis">
+                    <MenuItem text="▶  Start Analysis"  onAction="#onStartAnalysis"  accelerator="F5"/>
+                    <MenuItem text="⏹  Cancel Analysis" onAction="#onCancelAnalysis" accelerator="Escape"/>
+                </Menu>
+                <Menu text="Help">
+                    <MenuItem text="About OmniLog Visualizer" onAction="#onAbout"/>
+                </Menu>
+            </MenuBar>
+
+            <!-- Tool Bar -->
+            <HBox styleClass="tool-bar" alignment="CENTER_LEFT" spacing="10">
+                <!-- Open File -->
+                <Button fx:id="btnOpenFile"
+                        text="📂  Open File"
+                        onAction="#onOpenFile"
+                        styleClass="button,btn-open"
+                        prefHeight="34">
+                    <tooltip><Tooltip text="Open a log file for analysis  (Ctrl+O)"/></tooltip>
+                </Button>
+
+                <Separator orientation="VERTICAL" prefHeight="28"/>
+
+                <!-- Analysis controls -->
+                <Button fx:id="btnStartAnalysis"
+                        text="▶  Start Analysis"
+                        onAction="#onStartAnalysis"
+                        styleClass="button,btn-success"
+                        prefHeight="34"
+                        disable="true"/>
+
+                <Button fx:id="btnCancelAnalysis"
+                        text="⏹  Cancel"
+                        onAction="#onCancelAnalysis"
+                        styleClass="button,btn-danger"
+                        prefHeight="34"/>
+
+                <Separator orientation="VERTICAL" prefHeight="28"/>
+
+                <!-- Format selector -->
+                <Label text="Format:" style="-fx-text-fill: #7D8590; -fx-font-size: 12px;"/>
+                <ComboBox fx:id="cmbLogFormat"
+                          prefWidth="150" prefHeight="34"
+                          styleClass="combo-box"/>
+
+                <Separator orientation="VERTICAL" prefHeight="28"/>
+
+                <!-- Filter -->
+                <TextField fx:id="txtFilterKeyword"
+                           promptText="🔍  Filter entries…"
+                           prefWidth="240" prefHeight="34"
+                           styleClass="text-field"/>
+
+                <!-- Spacer -->
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- Export -->
+                <Button fx:id="btnExport"
+                        text="📥  Export"
+                        onAction="#onExport"
+                        styleClass="button,btn-accent"
+                        prefHeight="34"
+                        disable="true"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- ====================================================
+         LEFT: STATS PANEL
+         ==================================================== -->
+    <left>
+        <VBox fx:id="statsPanel"
+              spacing="10"
+              prefWidth="230"
+              styleClass="stats-panel">
+            <padding><Insets top="14" left="12" right="12" bottom="14"/></padding>
+
+            <!-- Section title -->
+            <Label text="ANALYSIS OVERVIEW"
+                   style="-fx-text-fill: #484F58; -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 0 0 2 0;"/>
+
+            <!-- File Info -->
+            <VBox styleClass="stat-card">
+                <Label text="📄  FILE" styleClass="stat-card-title"/>
+                <Label fx:id="lblFileInfo"
+                       text="No file selected"
+                       wrapText="true"
+                       styleClass="stat-card-value-sm"
+                       style="-fx-text-fill: #7D8590;"/>
+            </VBox>
+
+            <!-- Total Lines -->
+            <VBox styleClass="stat-card,stat-card-success">
+                <Label text="TOTAL LINES" styleClass="stat-card-title"/>
+                <Label fx:id="lblTotalLines" text="0" styleClass="stat-card-value"/>
+            </VBox>
+
+            <!-- Errors -->
+            <VBox styleClass="stat-card,stat-card-error">
+                <Label text="🔴  ERRORS" styleClass="stat-card-title"/>
+                <Label fx:id="lblErrorCount" text="0" styleClass="stat-card-value"/>
+            </VBox>
+
+            <!-- Warnings -->
+            <VBox styleClass="stat-card,stat-card-warn">
+                <Label text="🟡  WARNINGS" styleClass="stat-card-title"/>
+                <Label fx:id="lblWarnCount" text="0" styleClass="stat-card-value"/>
+            </VBox>
+
+            <Separator style="-fx-opacity: 0.4;"/>
+            <Label text="PERFORMANCE"
+                   style="-fx-text-fill: #484F58; -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 2 0 2 0;"/>
+
+            <!-- Throughput -->
+            <VBox styleClass="stat-card,stat-card-accent">
+                <Label text="⚡  THROUGHPUT" styleClass="stat-card-title"/>
+                <Label fx:id="lblThroughput" text="—" styleClass="stat-card-value-sm"/>
+            </VBox>
+
+            <!-- Elapsed -->
+            <VBox styleClass="stat-card">
+                <Label text="⏱  ELAPSED" styleClass="stat-card-title"/>
+                <Label fx:id="lblElapsedTime" text="—" styleClass="stat-card-value-sm"/>
+            </VBox>
+
+            <!-- Parse Failures -->
+            <VBox styleClass="stat-card,stat-card-dim">
+                <Label text="⚠  PARSE FAILS" styleClass="stat-card-title"/>
+                <Label fx:id="lblParseFailures" text="0" styleClass="stat-card-value-sm"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- ====================================================
+         CENTER: LOG TABLE
+         ==================================================== -->
+    <center>
+        <!-- TableView sits directly in BorderPane center so it fills all available height -->
+        <TableView fx:id="logTable"
+                   styleClass="log-table">
+            <placeholder>
+                <VBox alignment="CENTER" spacing="12">
+                    <Label text="📂" style="-fx-font-size: 48px;"/>
+                    <Label text="Open a log file and start analysis to view entries."
+                           style="-fx-text-fill: #7D8590; -fx-font-size: 14px;"/>
+                    <Label text="Supports Generic, Log4j, Apache Combined formats"
+                           style="-fx-text-fill: #484F58; -fx-font-size: 12px;"/>
+                </VBox>
+            </placeholder>
+
+            <columns>
+                <TableColumn fx:id="colLineNumber"
+                             text="Line"
+                             prefWidth="70" minWidth="50"
+                             style="-fx-alignment: CENTER-RIGHT;"/>
+
+                <TableColumn fx:id="colTimestamp"
+                             text="Timestamp"
+                             prefWidth="190" minWidth="140"/>
+
+                <TableColumn fx:id="colLevel"
+                             text="Level"
+                             prefWidth="90" minWidth="70"
+                             style="-fx-alignment: CENTER;"/>
+
+                <TableColumn fx:id="colLogger"
+                             text="Logger / Module"
+                             prefWidth="250" minWidth="120"/>
+
+                <TableColumn fx:id="colMessage"
+                             text="Message"
+                             prefWidth="700"/>
+            </columns>
+
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+    </center>
+
+    <!-- ====================================================
+         BOTTOM: STATUS BAR
+         ==================================================== -->
+    <bottom>
+        <HBox styleClass="status-bar" spacing="12" alignment="CENTER_LEFT">
+            <padding><Insets top="6" left="16" right="16" bottom="6"/></padding>
+
+            <!-- Status dot indicator -->
+            <Label fx:id="lblStatusDot" text="●"
+                   style="-fx-text-fill: #3FB950; -fx-font-size: 10px;"/>
+
+            <Label fx:id="lblStatus"
+                   text="Ready — open a log file to begin analysis."
+                   styleClass="status-label"
+                   maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+
+            <ProgressBar fx:id="progressBar"
+                         prefWidth="220"
+                         prefHeight="8"
+                         progress="0.0"
+                         styleClass="analysis-progress"/>
+
+            <Separator orientation="VERTICAL" prefHeight="14" style="-fx-opacity: 0.2;"/>
+
+            <Label text="LogCloud Studio v1.0.0"
+                   styleClass="version-label"/>
+
+            <Separator orientation="VERTICAL" prefHeight="14" style="-fx-opacity: 0.2;"/>
+
+            <!-- JDR Branding -->
+            <Label text="JDR" styleClass="jdr-label"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
+</StackPane>

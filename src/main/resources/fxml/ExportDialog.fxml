@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  ============================================================
+  FILE         : ExportDialog.fxml
+  LOCATION     : src/main/resources/fxml/
+  LAYER        : View Layer (MVC)
+  CONTROLLER   : com.omnilog.controller.ExportController
+  AUTHOR       : Principal Java Architect
+
+  PURPOSE:
+    Layout for the Export Data dialog. Allows the user to select
+    the export format, destination file, and shows progress.
+  ============================================================
+-->
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.omnilog.controller.ExportController"
+      spacing="16" prefWidth="500"
+      styleClass="root-pane">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Export Analysis Results" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <GridPane hgap="12" vgap="12">
+        <columnConstraints>
+            <ColumnConstraints minWidth="100"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints minWidth="80"/>
+        </columnConstraints>
+
+        <Label text="Format:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbFormat" prefWidth="200"
+                  GridPane.rowIndex="0" GridPane.columnIndex="1" GridPane.columnSpan="2"/>
+
+        <Label text="Destination:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtFilePath" editable="false" promptText="Select destination file..."
+                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Button fx:id="btnBrowse" text="Browse..." onAction="#onBrowse"
+                GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+    </GridPane>
+
+    <VBox spacing="8" VBox.vgrow="ALWAYS">
+        <Label fx:id="lblStatus" text="Ready." styleClass="status-label"/>
+        <ProgressBar fx:id="exportProgressBar" progress="0.0" prefWidth="460"
+                     styleClass="analysis-progress"/>
+    </VBox>
+
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <Button fx:id="btnCancel" text="Close" onAction="#onCancel" prefWidth="80"/>
+        <Button fx:id="btnExport" text="Export" onAction="#onExport" prefWidth="100"
+                styleClass="btn-primary"/>
+    </HBox>
+
+</VBox>

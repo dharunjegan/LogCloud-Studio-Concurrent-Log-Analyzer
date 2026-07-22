@@ -1,0 +1,115 @@
+# ============================================================
+# .gitignore — OmniLog Visualizer
+# Maven + JavaFX 21 desktop application
+# ============================================================
+
+# -------------------------------------------------------
+# Maven build output
+# -------------------------------------------------------
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# -------------------------------------------------------
+# Bundled Maven binary — NEVER commit these
+# Users should install Maven themselves
+# -------------------------------------------------------
+apache-maven-*/
+maven.zip
+mvn.zip
+
+# -------------------------------------------------------
+# Runtime / log files
+# -------------------------------------------------------
+*.log
+*.log.*
+logs/
+
+# -------------------------------------------------------
+# Agent / internal artifact files
+# -------------------------------------------------------
+task.artifact.md
+walkthrough.artifact.md
+*.artifact.md
+
+# -------------------------------------------------------
+# IntelliJ IDEA
+# -------------------------------------------------------
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# -------------------------------------------------------
+# Eclipse
+# -------------------------------------------------------
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+bin/
+
+# -------------------------------------------------------
+# VS Code
+# -------------------------------------------------------
+.vscode/
+.settings/
+
+# -------------------------------------------------------
+# NetBeans
+# -------------------------------------------------------
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# -------------------------------------------------------
+# OS generated files
+# -------------------------------------------------------
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+
+# -------------------------------------------------------
+# Java compiled / package files
+# -------------------------------------------------------
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# -------------------------------------------------------
+# JavaFX / JVM crash dumps
+# -------------------------------------------------------
+hs_err_pid*
+replay_pid*
+
+# -------------------------------------------------------
+# Environment / secrets (safety net)
+# -------------------------------------------------------
+.env
+.env.*
+*.properties.local
+secrets.properties
+credentials.properties

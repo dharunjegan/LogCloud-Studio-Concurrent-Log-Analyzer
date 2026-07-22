@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ============================================================
+    FILE        : pom.xml
+    PROJECT     : OmniLog Visualizer
+    LOCATION    : OmniLogVisualizer/ (project root)
+    AUTHOR      : Principal Java Architect
+    JAVA        : 21 (LTS)
+    BUILD TOOL  : Maven 3.9+
+
+    PURPOSE:
+      Master Maven build descriptor for OmniLog Visualizer.
+      Declares all runtime dependencies, build plugins, and
+      compiler configuration required to compile, test, and
+      launch this JavaFX desktop application on Java 21.
+
+    ARCHITECTURE LAYER: Configuration / Build Layer
+
+    DESIGN DECISIONS:
+      1. Java 21 LTS chosen for Records, sealed classes, and
+         improved GC (ZGC) which directly supports our
+         large-file memory strategy.
+      2. JavaFX 21 pinned to match Java 21 runtime.
+      3. Apache POI SXSSF (poi-ooxml) used — NOT XSSFWorkbook —
+         because SXSSF streams rows without holding them all in
+         memory. This is mandatory for our 50GB+ target files.
+      4. JFreeChart is pulled in via jfree groupId; the
+         jcommon transitive dependency is included automatically.
+      5. Logback-classic satisfies the SLF4J binding at runtime.
+      6. exec-maven-plugin configured for JavaFX -module-path
+         to avoid "module not found" errors on Java 9+.
+      7. maven-surefire-plugin 3.x required for JUnit 5 support.
+
+    THREAD SAFETY: N/A (build descriptor only)
+    ============================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="
+           http://maven.apache.org/POM/4.0.0
+           http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- =========================================================
+         PROJECT IDENTITY
+         ========================================================= -->
+    <groupId>com.omnilog</groupId>
+    <artifactId>omnilog-visualizer</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>OmniLog Visualizer</name>
+    <description>
+        High-Throughput Multi-threaded Log Analysis Engine.
+        Processes 50GB–100GB+ log files using Java NIO Memory-Mapped
+        Files, Producer-Consumer concurrency, and JavaFX visualization.
+        Built for enterprise portfolios and technical interviews.
+    </description>
+
+    <url>https://github.com/yourusername/omnilog-visualizer</url>
+
+    <developers>
+        <developer>
+            <name>Your Name</name>
+            <email>your.email@example.com</email>
+            <roles>
+                <role>Principal Java Architect</role>
+                <role>Lead Developer</role>
+            </roles>
+        </developer>
+    </developers>
+
+    <!-- =========================================================
+         GLOBAL PROPERTIES
+         Central location for all version numbers.
+         Change a version here once; it propagates everywhere.
+         ========================================================= -->
+    <properties>
+        <!-- Java version -->
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <javafx.version>17.0.2</javafx.version>
+
+        <!-- Logging -->
+        <slf4j.version>2.0.12</slf4j.version>
+        <logback.version>1.5.3</logback.version>
+
+        <!-- JSON processing -->
+        <jackson.version>2.17.0</jackson.version>
+        <gson.version>2.10.1</gson.version>
+
+        <!-- Apache ecosystem -->
+        <pdfbox.version>3.0.2</pdfbox.version>
+        <poi.version>5.2.5</poi.version>
+        <commons-csv.version>1.10.0</commons-csv.version>
+
+        <!-- Charts -->
+        <jfreechart.version>1.5.4</jfreechart.version>
+
+        <!-- Testing -->
+        <junit.version>5.10.2</junit.version>
+        <mockito.version>5.11.0</mockito.version>
+
+        <!-- Plugin versions -->
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
+        <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
+        <exec-maven-plugin.version>3.2.0</exec-maven-plugin.version>
+        <maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
+    </properties>
+
+    <!-- =========================================================
+         DEPENDENCIES
+         Organized by layer:
+           1. JavaFX (UI)
+           2. Logging (SLF4J + Logback)
+           3. JSON (Jackson + Gson)
+           4. Export (PDFBox, POI, Commons-CSV)
+           5. Charts (JFreeChart)
+           6. Test (JUnit 5, Mockito)
+         ========================================================= -->
+    <dependencies>
+
+        <!-- =====================================================
+             1. JAVAFX — Presentation Layer
+             ===================================================== -->
+
+        <!--
+            javafx-controls: All standard JavaFX UI controls
+            (Button, TableView, ProgressBar, ComboBox, etc.)
+            Required for: MainWindow, DashboardView, SearchPanel
+        -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!--
+            javafx-fxml: FXML loader support
+            Required for: all .fxml view files
+        -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!--
+            javafx-swing: Allows embedding JFreeChart
+            (which produces java.awt.image) inside JavaFX
+            Required for: ChartsView, BenchmarkWindow
+        -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- =====================================================
+             2. LOGGING — Utility Layer
+             ===================================================== -->
+
+        <!--
+            SLF4J API: Logging facade.
+            All log statements in source code use this API.
+            Allows switching implementations without code changes.
+            Required by: LoggerUtil, every engine class
+        -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+
+        <!--
+            Logback Classic: SLF4J binding + implementation.
+            Reads logback.xml from resources.
+            Required by: runtime (satisfies SLF4J binding)
+        -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+
+        <!-- =====================================================
+             3. JSON PROCESSING — Export Engine / Config
+             ===================================================== -->
+
+        <!--
+            Jackson Databind: Full JSON serialization/deserialization.
+            Used for JsonExporter (streaming API) and ConfigManager.
+            Streaming API avoids loading entire JSON tree into memory.
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!--
+            Jackson Datatype JSR310: Java 8+ date/time support.
+            Required for serializing LocalDateTime in LogEntry.
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!--
+            Gson: Alternative JSON library.
+            Used in ConfigManager for lightweight property serialization.
+        -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>${gson.version}</version>
+        </dependency>
+
+        <!-- =====================================================
+             4. EXPORT ENGINE
+             ===================================================== -->
+
+        <!--
+            Apache PDFBox 3.x: PDF creation and writing.
+            Used by PdfExporter for generating PDF reports.
+            Version 3.x is the current release with Java 17+ support.
+        -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+
+        <!--
+            Apache POI — OOXML (Excel .xlsx support).
+            CRITICAL: We use SXSSFWorkbook (streaming variant) NOT
+            XSSFWorkbook. SXSSF holds only a sliding window of rows
+            in memory — mandatory for exporting millions of log entries.
+            poi-ooxml transitively pulls in poi (core) and xmlbeans.
+        -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+
+        <!--
+            Apache Commons CSV: Streaming CSV writing.
+            Used by CsvExporter.
+            Handles proper quoting, escaping, and header management.
+        -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>${commons-csv.version}</version>
+        </dependency>
+
+        <!-- =====================================================
+             5. CHARTS — Visualization Engine
+             ===================================================== -->
+
+        <!--
+            JFreeChart: Production-grade Java chart library.
+            Used by ChartsView and BenchmarkWindow.
+            Produces BarChart, LineChart, PieChart images that
+            are embedded into JavaFX via SwingFXUtils.toFXImage().
+            jcommon is a transitive dependency (included automatically).
+        -->
+        <dependency>
+            <groupId>org.jfree</groupId>
+            <artifactId>jfreechart</artifactId>
+            <version>${jfreechart.version}</version>
+        </dependency>
+
+        <!-- =====================================================
+             6. TESTING — Quality Assurance Layer
+             ===================================================== -->
+
+        <!--
+            JUnit 5 — Jupiter API: Test annotations and assertions.
+            Scope: test-only (not included in production JAR).
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            JUnit 5 — Jupiter Engine: Test runner engine.
+            Required by maven-surefire-plugin to discover and
+            run JUnit 5 tests.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            JUnit 5 — Params: Parameterized test support.
+            Used in LogParserTest and SearchEngineTest for
+            data-driven test cases across log formats.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            Mockito Core: Mocking framework for unit tests.
+            Used to mock: FileChannel, StatisticsCollector, Exporter.
+            Allows testing classes in isolation without real file I/O.
+        -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            Mockito JUnit 5 Extension: Integrates Mockito with JUnit 5.
+            Enables @ExtendWith(MockitoExtension.class) annotation.
+        -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- =========================================================
+         BUILD CONFIGURATION
+         ========================================================= -->
+    <build>
+        <plugins>
+
+            <!-- =================================================
+                 Maven Compiler Plugin
+                 Targets Java 21. Enables preview features flag
+                 commented out — enable only if virtual threads
+                 preview API is needed (not required for GA in 21).
+                 ================================================= -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>17</release>
+                    <encoding>UTF-8</encoding>
+                    <!-- Uncomment below ONLY if using preview features:
+                    <compilerArgs>
+                        <arg>&#45;&#45;enable-preview</arg>
+                    </compilerArgs>
+                    -->
+                </configuration>
+            </plugin>
+
+            <!-- =================================================
+                 JavaFX Maven Plugin
+                 Primary way to run the JavaFX application via:
+                   mvn javafx:run
+                 Automatically adds -module-path and -add-modules
+                 JVM arguments required by JPMS for JavaFX modules.
+                 ================================================= -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>${javafx-maven-plugin.version}</version>
+                <configuration>
+                    <!-- Main class that extends javafx.application.Application -->
+                    <mainClass>com.omnilog/com.omnilog.app.AppLauncher</mainClass>
+
+                    <!-- JVM args for memory optimization:
+                         -Xms512m  : Start with 512MB heap
+                         -Xmx2g    : Allow up to 2GB heap
+                         -XX:+UseZGC: Low-latency GC (Java 21 GA)
+                         These values are conservative defaults;
+                         users can override via ConfigManager.
+                    -->
+                    <options>
+                        <option>-Xms512m</option>
+                        <option>-Xmx2g</option>
+                        <option>-XX:+UseZGC</option>
+                        <option>-Dfile.encoding=UTF-8</option>
+                    </options>
+                </configuration>
+            </plugin>
+
+            <!-- =================================================
+                 Maven Surefire Plugin 3.x
+                 REQUIRED for JUnit 5 test discovery.
+                 Surefire 2.x does NOT support JUnit 5 natively.
+                 ================================================= -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <!-- Include all JUnit 5 test classes -->
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*IT.java</include>
+                        <include>**/*BenchmarkTest.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+
+            <!-- =================================================
+                 Maven JAR Plugin
+                 Configures the manifest for the executable JAR.
+                 NOTE: JavaFX apps require -module-path at runtime,
+                 so a plain fat JAR will NOT work for JavaFX.
+                 Use 'mvn javafx:run' or the exec plugin instead.
+                 ================================================= -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>${maven-jar-plugin.version}</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.omnilog.app.AppLauncher</mainClass>
+                        </manifest>
+                        <manifestEntries>
+                            <Implementation-Title>OmniLog Visualizer</Implementation-Title>
+                            <Implementation-Version>${project.version}</Implementation-Version>
+                            <Built-By>OmniLog Architect</Built-By>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

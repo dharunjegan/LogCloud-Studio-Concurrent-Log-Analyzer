@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  ============================================================
+  FILE         : SearchPanel.fxml
+  LOCATION     : src/main/resources/fxml/
+  LAYER        : View Layer (MVC)
+  CONTROLLER   : com.omnilog.controller.SearchController
+  AUTHOR       : Principal Java Architect
+
+  PURPOSE:
+    Layout for the dedicated Search Panel. Includes options for
+    Keyword vs Regex search, case sensitivity, and displays
+    results in a TableView.
+  ============================================================
+-->
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.omnilog.controller.SearchController"
+      spacing="12"
+      styleClass="root-pane">
+
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <!-- Search Controls -->
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Search Query:"/>
+        <TextField fx:id="txtSearchQuery" prefWidth="300"
+                   promptText="Enter keyword or regex pattern..."/>
+        
+        <Label text="Type:"/>
+        <ComboBox fx:id="cmbSearchType" prefWidth="150"/>
+        
+        <CheckBox fx:id="chkCaseSensitive" text="Match Case"/>
+        
+        <Region HBox.hgrow="ALWAYS"/>
+        
+        <Button fx:id="btnCancel" text="Cancel" onAction="#onCancel" disable="true"
+                styleClass="btn-danger"/>
+        <Button fx:id="btnSearch" text="Search" onAction="#onSearch"
+                styleClass="btn-primary"/>
+    </HBox>
+
+    <!-- Results Table -->
+    <TableView fx:id="resultsTable" VBox.vgrow="ALWAYS" styleClass="log-table">
+        <columns>
+            <TableColumn fx:id="colRank" text="#" prefWidth="60" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colLine" text="Line" prefWidth="80" style="-fx-alignment: CENTER-RIGHT;"/>
+            <TableColumn fx:id="colMatchExcerpt" text="Match Excerpt" prefWidth="800"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+    </TableView>
+
+    <!-- Status Bar -->
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label fx:id="lblSearchStatus" text="Ready." styleClass="status-label"/>
+        <ProgressBar fx:id="searchProgressBar" prefWidth="200" progress="0.0"
+                     styleClass="analysis-progress"/>
+    </HBox>
+
+</VBox>
